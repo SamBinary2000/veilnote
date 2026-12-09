@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "echo 'API-only Vercel deployment'",
+  "outputDirectory": "public-api-placeholder"
+}
