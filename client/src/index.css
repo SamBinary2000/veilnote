@@ -2,9 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-shell: #120f0d;
+  --bg-bar: #1c1714;
+  --bg-sidebar: #171310;
+  --bg-card: #26201b;
+  --bg-input: #0e0c0a;
+  --border-subtle: #443b34;
+  --border-strong: #6b5e53;
+  --text-main: #faf5eb;
+  --text-muted: #d6cbc0;
+  --accent-bg: #fcd34d;
+  --accent-fg: #14110f;
+  --accent-hover: #fde68a;
+  --private-bg: rgba(251, 191, 36, 0.16);
+  --private-fg: #fde68a;
+  --private-border: rgba(251, 191, 36, 0.55);
+  --public-bg: rgba(56, 189, 248, 0.16);
+  --public-fg: #bae6fd;
+  --public-border: rgba(56, 189, 248, 0.55);
+  --pill-ok-bg: rgba(16, 185, 129, 0.16);
+  --pill-ok-fg: #a7f3d0;
+  --pill-ok-border: rgba(52, 211, 153, 0.55);
+  --pill-warn-bg: rgba(245, 158, 11, 0.18);
+  --pill-warn-fg: #fde68a;
+  --pill-warn-border: rgba(251, 191, 36, 0.55);
+  --danger-bg: rgba(244, 63, 94, 0.16);
+  --danger-fg: #fecdd3;
+  --danger-border: rgba(251, 113, 133, 0.55);
+  --code-bg: #2e2620;
+  --code-fg: #fde68a;
+}
+
+:root.theme-light {
+  --bg-shell: #fdfaf3;
+  --bg-bar: #f3ece0;
+  --bg-sidebar: #f8f3e9;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --border-subtle: #d6cfc2;
+  --border-strong: #9f9484;
+  --text-main: #14110f;
+  --text-muted: #524940;
+  --accent-bg: #181411;
+  --accent-fg: #fdfaf3;
+  --accent-hover: #2e2620;
+  --private-bg: #fef3c7;
+  --private-fg: #78350f;
+  --private-border: #d97706;
+  --public-bg: #e0f2fe;
+  --public-fg: #0c4a6e;
+  --public-border: #0284c7;
+  --pill-ok-bg: #d1fae5;
+  --pill-ok-fg: #064e3b;
+  --pill-ok-border: #10b981;
+  --pill-warn-bg: #fef3c7;
+  --pill-warn-fg: #78350f;
+  --pill-warn-border: #d97706;
+  --danger-bg: #ffe4e6;
+  --danger-fg: #881337;
+  --danger-border: #e11d48;
+  --code-bg: #ede5d8;
+  --code-fg: #78350f;
+}
+
 @layer base {
   body {
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-shell);
+    color: var(--text-main);
   }
 
   .font-editorial {
@@ -17,38 +83,73 @@
 }
 
 .markdown-preview h1 {
-  @apply text-2xl font-bold text-slate-100 mt-5 mb-2;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 1.25rem 0 0.5rem;
 }
 .markdown-preview h2 {
-  @apply text-xl font-semibold text-slate-100 mt-4 mb-2;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 1rem 0 0.5rem;
 }
 .markdown-preview h3 {
-  @apply text-lg font-semibold text-slate-200 mt-3 mb-1.5;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0.75rem 0 0.375rem;
 }
 .markdown-preview p {
-  @apply text-slate-300 leading-7 mb-3;
+  color: var(--text-main);
+  line-height: 1.75;
+  margin-bottom: 0.85rem;
 }
 .markdown-preview ul {
-  @apply list-disc pl-5 mb-3 text-slate-300 space-y-1;
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 0.85rem;
+  color: var(--text-main);
 }
 .markdown-preview ol {
-  @apply list-decimal pl-5 mb-3 text-slate-300 space-y-1;
+  list-style: decimal;
+  padding-left: 1.25rem;
+  margin-bottom: 0.85rem;
+  color: var(--text-main);
 }
 .markdown-preview blockquote {
-  @apply border-l-2 border-sky-400 pl-4 italic text-slate-400 my-3;
+  border-left: 3px solid var(--border-strong);
+  padding-left: 1rem;
+  font-style: italic;
+  color: var(--text-muted);
+  margin: 0.85rem 0;
 }
 .markdown-preview code {
-  @apply bg-slate-800 text-sky-300 px-1.5 py-0.5 rounded text-xs font-code;
+  background-color: var(--code-bg);
+  color: var(--code-fg);
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.82rem;
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
 }
 .markdown-preview pre {
-  @apply bg-slate-900 border border-slate-800 rounded-lg p-3 overflow-x-auto my-3;
+  background-color: var(--bg-bar);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  margin: 0.85rem 0;
 }
 .markdown-preview pre code {
-  @apply bg-transparent p-0 text-slate-200;
+  background: transparent;
+  padding: 0;
+  color: var(--text-main);
 }
 .markdown-preview a {
-  @apply text-sky-400 underline hover:text-sky-300;
+  text-decoration: underline;
+  color: var(--text-main);
 }
 .markdown-preview hr {
-  @apply border-slate-800 my-4;
+  border-color: var(--border-subtle);
+  margin: 1rem 0;
 }

@@ -9,12 +9,12 @@ import type {
   AuthUser,
   DecryptedPost,
   FeedTab,
-  PostStatus,
   ServerPost,
   Visibility
 } from './types';
 
 export function App() {
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [apiBaseUrl, setApiBaseUrl] = useState<string>(() => getDefaultApiBase());
   const [telemetry, setTelemetry] = useState<ApiTelemetry>({
     requestCount: 0,
@@ -44,6 +44,14 @@ export function App() {
 
   const [autoLockMinutes, setAutoLockMinutes] = useState<number>(5);
   const [secondsRemaining, setSecondsRemaining] = useState<number | null>(5 * 60);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-light', theme === 'light');
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const handleApiBaseChange = useCallback((url: string) => {
     setApiBaseUrl(url);
@@ -102,7 +110,9 @@ export function App() {
         const key = passphraseOverride ?? vaultPassphrase;
         const decoded = await hydratePosts(raw, key);
         setPosts(decoded);
-        setActiveId((prev) => (prev && decoded.some((p) => p.id === prev) ? prev : decoded[0]?.id ?? null));
+        setActiveId((prev) =>
+          prev && decoded.some((p) => p.id === prev) ? prev : decoded[0]?.id ?? null
+        );
       } catch (err) {
         setBannerError(err instanceof Error ? err.message : 'Failed to load posts');
       } finally {
@@ -140,9 +150,7 @@ export function App() {
         if (now - lastEscRef.current < 450) {
           setStealth((prev) => {
             const next = !prev;
-            document.title = next
-              ? 'Daily Memes — Feed'
-              : 'VeilNote — Incognito Blog';
+            document.title = next ? 'Daily Memes — Feed' : 'VeilNote — Incognito Blog';
             return next;
           });
           lastEscRef.current = 0;
@@ -207,7 +215,7 @@ export function App() {
       authorId: user.id,
       authorUsername: user.username,
       visibility: 'private',
-      status: 'draft',
+      status: 'published',
       mood: 'quiet',
       tags: [],
       title: '',
@@ -222,13 +230,12 @@ export function App() {
     setActiveId(draft.id);
   }
 
-  async function handleSavePost(draft: {
+  async function handleSaveAndPublish(draft: {
     title: string;
     body: string;
     tags: string[];
     mood: string;
     visibility: Visibility;
-    status: PostStatus;
     ttlMinutes: number | null | 'keep';
   }) {
     if (!user || !activeId) return;
@@ -253,7 +260,7 @@ export function App() {
       if (isLocalNew) {
         const res = await api.createPost({
           visibility: draft.visibility,
-          status: draft.status,
+          status: 'published',
           mood: draft.mood,
           tags: draft.tags,
           title: draft.title,
@@ -265,7 +272,7 @@ export function App() {
       } else {
         const res = await api.updatePost(activeId, {
           visibility: draft.visibility,
-          status: draft.status,
+          status: 'published',
           mood: draft.mood,
           tags: draft.tags,
           title: draft.title,
@@ -280,26 +287,9 @@ export function App() {
       setPosts((prev) => prev.map((p) => (p.id === activeId ? hydrated : p)));
       setActiveId(hydrated.id);
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to save post');
+      setBannerError(err instanceof Error ? err.message : 'Failed to save entry');
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function handleDeletePost(id: string) {
-    const api = apiRef.current!;
-    setBannerError(null);
-    try {
-      await api.deletePost(id);
-      setPosts((prev) => {
-        const next = prev.filter((p) => p.id !== id);
-        if (activeId === id) {
-          setActiveId(next[0]?.id ?? null);
-        }
-        return next;
-      });
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to delete post');
     }
   }
 
@@ -308,7 +298,7 @@ export function App() {
     const q = search.trim().toLowerCase();
     return posts.filter((p) => {
       if (feedTab === 'mine' && p.authorId !== user.id) return false;
-      if (feedTab === 'public' && (p.visibility !== 'public' || p.status !== 'published')) {
+      if (feedTab === 'public' && p.visibility !== 'public') {
         return false;
       }
       if (!q) return true;
@@ -338,6 +328,8 @@ export function App() {
         />
         <AuthScreen
           apiBaseUrl={apiBaseUrl}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onChangeApiBaseUrl={handleApiBaseChange}
           onRegister={handleRegister}
           onLogin={handleLogin}
@@ -348,7 +340,10 @@ export function App() {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
+    <div
+      className="flex h-screen flex-col overflow-hidden"
+      style={{ backgroundColor: 'var(--bg-shell)', color: 'var(--text-main)' }}
+    >
       <StealthOverlay
         visible={stealth}
         onResume={() => {
@@ -363,6 +358,8 @@ export function App() {
         telemetry={telemetry}
         autoLockMinutes={autoLockMinutes}
         secondsRemaining={secondsRemaining}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onChangeAutoLock={setAutoLockMinutes}
         onTriggerStealth={() => {
           setStealth(true);
@@ -372,7 +369,14 @@ export function App() {
       />
 
       {bannerError && (
-        <div className="flex items-center justify-between border-b border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs text-rose-200">
+        <div
+          className="flex items-center justify-between border-b px-4 py-2 text-xs font-medium"
+          style={{
+            backgroundColor: 'var(--danger-bg)',
+            borderColor: 'var(--danger-border)',
+            color: 'var(--danger-fg)'
+          }}
+        >
           <span>{bannerError}</span>
           <button type="button" onClick={() => setBannerError(null)} className="underline">
             Dismiss
@@ -380,14 +384,21 @@ export function App() {
         </div>
       )}
 
-      <main className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[290px_1fr]">
-        <aside className="flex min-h-0 flex-col border-b border-slate-800 bg-slate-900/50 md:border-b-0 md:border-r">
-          <div className="space-y-2.5 border-b border-slate-800 p-3.5">
+      <main className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[270px_1fr]">
+        <aside
+          className="flex min-h-0 flex-col border-b md:border-b-0 md:border-r"
+          style={{ backgroundColor: 'var(--bg-sidebar)', borderColor: 'var(--border-subtle)' }}
+        >
+          <div
+            className="space-y-2.5 border-b p-3.5"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={handleCreateLocalDraft}
-                className="flex-1 rounded-lg bg-sky-400 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-300"
+                className="flex-1 rounded-lg px-3 py-2 text-xs font-bold transition"
+                style={{ backgroundColor: 'var(--accent-bg)', color: 'var(--accent-fg)' }}
               >
                 + New Entry
               </button>
@@ -395,7 +406,12 @@ export function App() {
                 type="button"
                 onClick={() => refreshPosts()}
                 disabled={loadingPosts}
-                className="rounded-lg border border-slate-700 px-2.5 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                className="rounded-lg border px-2.5 py-2 text-xs font-medium"
+                style={{
+                  backgroundColor: 'var(--bg-card)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-main)'
+                }}
                 title="Refresh from MongoDB"
               >
                 {loadingPosts ? '...' : '↻'}
@@ -407,25 +423,39 @@ export function App() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search entries, @author, #tag..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-100 outline-none focus:border-sky-400"
+              className="w-full rounded-lg border px-3 py-1.5 text-xs outline-none"
+              style={{
+                backgroundColor: 'var(--bg-input)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-main)'
+              }}
             />
 
-            <div className="grid grid-cols-2 rounded-lg border border-slate-800 bg-slate-950 p-0.5 text-xs">
+            <div
+              className="grid grid-cols-2 rounded-lg border p-0.5 text-xs font-semibold"
+              style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)' }}
+            >
               <button
                 type="button"
                 onClick={() => setFeedTab('mine')}
-                className={`rounded-md py-1.5 font-medium ${
-                  feedTab === 'mine' ? 'bg-slate-800 text-sky-300' : 'text-slate-400'
-                }`}
+                className="rounded-md py-1.5 transition"
+                style={
+                  feedTab === 'mine'
+                    ? { backgroundColor: 'var(--bg-card)', color: 'var(--text-main)' }
+                    : { color: 'var(--text-muted)' }
+                }
               >
                 My Vault
               </button>
               <button
                 type="button"
                 onClick={() => setFeedTab('public')}
-                className={`rounded-md py-1.5 font-medium ${
-                  feedTab === 'public' ? 'bg-slate-800 text-sky-300' : 'text-slate-400'
-                }`}
+                className="rounded-md py-1.5 transition"
+                style={
+                  feedTab === 'public'
+                    ? { backgroundColor: 'var(--bg-card)', color: 'var(--text-main)' }
+                    : { color: 'var(--text-muted)' }
+                }
               >
                 Public Feed
               </button>
@@ -434,7 +464,10 @@ export function App() {
 
           <ul className="flex-1 space-y-1.5 overflow-y-auto p-2.5">
             {visiblePosts.length === 0 ? (
-              <li className="px-3 py-8 text-center text-xs text-slate-500">
+              <li
+                className="px-3 py-8 text-center text-xs"
+                style={{ color: 'var(--text-muted)' }}
+              >
                 {loadingPosts ? 'Loading encrypted feed...' : 'No entries found in this view.'}
               </li>
             ) : (
@@ -445,25 +478,38 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => setActiveId(post.id)}
-                      className={`w-full rounded-lg border px-3 py-2.5 text-left transition ${
+                      className="w-full rounded-lg border px-3 py-2.5 text-left transition"
+                      style={
                         isActive
-                          ? 'border-slate-700 bg-slate-800/90'
-                          : 'border-transparent hover:bg-slate-800/40'
-                      }`}
+                          ? {
+                              backgroundColor: 'var(--bg-card)',
+                              borderColor: 'var(--border-strong)',
+                              color: 'var(--text-main)'
+                            }
+                          : {
+                              backgroundColor: 'transparent',
+                              borderColor: 'transparent',
+                              color: 'var(--text-main)'
+                            }
+                      }
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-xs font-semibold text-slate-100">
+                        <span className="truncate text-xs font-bold">
                           {post.locked ? '🔐 Locked Entry' : post.title.trim() || 'Untitled entry'}
                         </span>
-                        <span className="text-[11px]">
+                        <span className="text-xs">
                           {post.visibility === 'private' ? '🔒' : '🌐'}
                         </span>
                       </div>
-                      <div className="mt-1 flex items-center justify-between font-code text-[10.5px] text-slate-400">
+                      <div
+                        className="mt-1 flex items-center justify-between font-code text-xs"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
                         <span>
-                          @{post.authorUsername} · {post.status}
+                          @{post.authorUsername}
+                          {post.id.startsWith('local-') ? ' · unsaved' : ''}
                         </span>
-                        <span>{post.expiresAt ? '⏱ TTL' : '∞'}</span>
+                        <span>{post.expiresAt ? '⏱ TTL' : ''}</span>
                       </div>
                     </button>
                   </li>
@@ -477,8 +523,7 @@ export function App() {
           post={activePost}
           isOwner={Boolean(activePost && activePost.authorId === user.id)}
           saving={saving}
-          onSave={handleSavePost}
-          onDelete={handleDeletePost}
+          onSaveAndPublish={handleSaveAndPublish}
         />
       </main>
     </div>

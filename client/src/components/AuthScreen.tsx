@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 
 interface AuthScreenProps {
   apiBaseUrl: string;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
   onChangeApiBaseUrl: (url: string) => void;
   onRegister: (input: { username: string; email: string; password: string }) => Promise<void>;
   onLogin: (input: { identifier: string; password: string }) => Promise<void>;
@@ -10,6 +12,8 @@ interface AuthScreenProps {
 
 export function AuthScreen({
   apiBaseUrl,
+  theme,
+  onToggleTheme,
   onChangeApiBaseUrl,
   onRegister,
   onLogin,
@@ -42,36 +46,81 @@ export function AuthScreen({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4 text-slate-100">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-7 shadow-2xl">
-        <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl border border-sky-400/30 bg-sky-500/10 text-lg text-sky-300">
-            ◐
+    <div
+      className="flex min-h-screen items-center justify-center p-4 transition-colors"
+      style={{ backgroundColor: 'var(--bg-shell)', color: 'var(--text-main)' }}
+    >
+      <div
+        className="w-full max-w-md rounded-xl border p-7 shadow-xl"
+        style={{ backgroundColor: 'var(--bg-bar)', borderColor: 'var(--border-subtle)' }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div
+              className="grid h-10 w-10 place-items-center rounded-lg border text-lg font-bold"
+              style={{
+                backgroundColor: 'var(--bg-card)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-main)'
+              }}
+            >
+              ◐
+            </div>
+            <div>
+              <h1 className="font-editorial text-xl font-bold tracking-tight">
+                VeilNote Incognito
+              </h1>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                RAM-only session · Zero cookies · Client-encrypted vault
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">VeilNote Incognito Blog</h1>
-            <p className="text-xs text-slate-400">
-              RAM-only session · Zero cookies · Client-encrypted private entries
-            </p>
-          </div>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="rounded-lg border px-2.5 py-1.5 text-xs font-medium"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-main)'
+            }}
+            title={theme === 'dark' ? 'Switch to Ivory Light' : 'Switch to Espresso Dark'}
+            aria-label="Toggle theme"
+          >
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
         </div>
 
         {lockNotice && (
-          <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+          <div
+            className="mt-4 rounded-lg border px-3 py-2 text-xs font-medium"
+            style={{
+              backgroundColor: 'var(--pill-warn-bg)',
+              borderColor: 'var(--pill-warn-border)',
+              color: 'var(--pill-warn-fg)'
+            }}
+          >
             {lockNotice}
           </div>
         )}
 
-        <div className="mt-5 grid grid-cols-2 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs font-medium">
+        <div
+          className="mt-5 grid grid-cols-2 rounded-lg border p-1 text-xs font-semibold"
+          style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)' }}
+        >
           <button
             type="button"
             onClick={() => {
               setMode('register');
               setError(null);
             }}
-            className={`rounded-md py-2 transition ${
-              mode === 'register' ? 'bg-slate-800 text-sky-300' : 'text-slate-400 hover:text-slate-200'
-            }`}
+            className="rounded-md py-2 transition"
+            style={
+              mode === 'register'
+                ? { backgroundColor: 'var(--bg-card)', color: 'var(--text-main)' }
+                : { color: 'var(--text-muted)' }
+            }
           >
             Create Account
           </button>
@@ -81,9 +130,12 @@ export function AuthScreen({
               setMode('login');
               setError(null);
             }}
-            className={`rounded-md py-2 transition ${
-              mode === 'login' ? 'bg-slate-800 text-sky-300' : 'text-slate-400 hover:text-slate-200'
-            }`}
+            className="rounded-md py-2 transition"
+            style={
+              mode === 'login'
+                ? { backgroundColor: 'var(--bg-card)', color: 'var(--text-main)' }
+                : { color: 'var(--text-muted)' }
+            }
           >
             Sign In
           </button>
@@ -93,7 +145,7 @@ export function AuthScreen({
           {mode === 'register' ? (
             <>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">
+                <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
                   Unique Username
                 </label>
                 <input
@@ -105,11 +157,18 @@ export function AuthScreen({
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="ghost_writer"
                   autoComplete="off"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400"
+                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-main)'
+                  }}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">Email</label>
+                <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                  Email
+                </label>
                 <input
                   type="email"
                   required
@@ -117,13 +176,18 @@ export function AuthScreen({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   autoComplete="off"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400"
+                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-main)'
+                  }}
                 />
               </div>
             </>
           ) : (
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">
+              <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
                 Username or Email
               </label>
               <input
@@ -133,14 +197,19 @@ export function AuthScreen({
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="ghost_writer or you@example.com"
                 autoComplete="off"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400"
+                className="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-input)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-main)'
+                }}
               />
             </div>
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">
-              Password <span className="text-slate-500">(also derives AES-256 vault key in RAM)</span>
+            <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              Password <span className="opacity-80">(also derives AES-256 key in RAM)</span>
             </label>
             <input
               type="password"
@@ -150,15 +219,21 @@ export function AuthScreen({
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 8 characters"
               autoComplete="new-password"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400"
+              className="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+              style={{
+                backgroundColor: 'var(--bg-input)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-main)'
+              }}
             />
           </div>
 
-          <div className="border-t border-slate-800 pt-3">
+          <div className="border-t pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
             <button
               type="button"
               onClick={() => setShowApiConfig((v) => !v)}
-              className="text-xs text-slate-400 underline hover:text-slate-200"
+              className="text-xs underline"
+              style={{ color: 'var(--text-muted)' }}
             >
               {showApiConfig ? 'Hide API Endpoint' : 'Configure Vercel API Endpoint'}
             </button>
@@ -168,18 +243,30 @@ export function AuthScreen({
                   type="url"
                   value={apiBaseUrl}
                   onChange={(e) => onChangeApiBaseUrl(e.target.value)}
-                  placeholder="https://your-veilnote-api.vercel.app"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-code text-sky-300 outline-none focus:border-sky-400"
+                  placeholder="https://veilnote-one.vercel.app"
+                  className="w-full rounded-lg border px-3 py-2 font-code text-xs outline-none"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-main)'
+                  }}
                 />
-                <p className="mt-1 text-[11px] text-slate-500">
-                  Held in RAM only (or baked in via <code>VITE_API_BASE_URL</code> at build time).
+                <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Held in RAM only (or set via <code>VITE_API_BASE_URL</code>).
                 </p>
               </div>
             )}
           </div>
 
           {error && (
-            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div
+              className="rounded-lg border px-3 py-2 text-xs font-medium"
+              style={{
+                backgroundColor: 'var(--danger-bg)',
+                borderColor: 'var(--danger-border)',
+                color: 'var(--danger-fg)'
+              }}
+            >
               {error}
             </div>
           )}
@@ -187,7 +274,8 @@ export function AuthScreen({
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-sky-400 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-300 disabled:opacity-50"
+            className="w-full rounded-lg py-2.5 text-sm font-bold transition disabled:opacity-50"
+            style={{ backgroundColor: 'var(--accent-bg)', color: 'var(--accent-fg)' }}
           >
             {loading
               ? 'Working...'
