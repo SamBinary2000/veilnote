@@ -22,6 +22,8 @@ export interface PostDoc {
   body: string;
   encryptedPayload: string | null;
   expiresAt: Date | null;
+  burned: boolean;
+  burnedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -48,10 +50,24 @@ async function ensureIndexes(db: Db): Promise<void> {
   const users = db.collection<UserDoc>('users');
   const posts = db.collection<PostDoc>('posts');
 
+  // Drop legacy TTL auto-delete index so expired self-destruct posts stay archived in MongoDB.
+  try {
+    const existingIndexes = await posts.indexes();
+    const ttlIndex = existingIndexes.find(
+      (idx) => idx.name === 'expiresAt_1' && typeof idx.expireAfterSeconds === 'number'
+    );
+    if (ttlIndex) {
+      await posts.dropIndex('expiresAt_1');
+    }
+  } catch {
+    // Collection may not exist yet on first boot.
+  }
+
   await Promise.all([
     users.createIndex({ usernameLower: 1 }, { unique: true }),
     users.createIndex({ emailLower: 1 }, { unique: true }),
-    posts.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    posts.createIndex({ expiresAt: 1 }),
+    posts.createIndex({ burned: 1, updatedAt: -1 }),
     posts.createIndex({ visibility: 1, updatedAt: -1 }),
     posts.createIndex({ authorId: 1, updatedAt: -1 })
   ]);

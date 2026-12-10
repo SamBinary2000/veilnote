@@ -25,19 +25,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const objectId = new ObjectId(rawId);
 
     const existing = await posts.findOne({ _id: objectId });
-    if (!existing) {
-      sendJson(res, 404, { error: 'Post not found or already self-destructed.' });
+    const now = new Date();
+    const isExpired = Boolean(existing?.expiresAt && existing.expiresAt <= now);
+    if (!existing || existing.burned || isExpired) {
+      if (existing && !existing.burned && isExpired) {
+        await posts.updateOne({ _id: objectId }, { $set: { burned: true, burnedAt: now } });
+      }
+      sendJson(res, 404, { error: 'Post not found or already burned.' });
       return;
     }
 
     if (existing.authorId !== claims.sub) {
-      sendJson(res, 403, { error: 'Only the author can modify or delete this post.' });
+      sendJson(res, 403, { error: 'Only the author can modify or burn this post.' });
       return;
     }
 
     if (req.method === 'DELETE') {
-      await posts.deleteOne({ _id: objectId, authorId: claims.sub });
-      sendJson(res, 200, { deleted: true, id: rawId });
+      await posts.updateOne(
+        { _id: objectId, authorId: claims.sub },
+        { $set: { burned: true, burnedAt: now, updatedAt: now } }
+      );
+      sendJson(res, 200, { burned: true, deleted: true, id: rawId });
       return;
     }
 

@@ -34,16 +34,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const db = await getDb();
     const posts = db.collection<PostDoc>('posts');
     const now = new Date();
-    const notExpired = { $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] };
+    const visibleFilter = {
+      burned: { $ne: true },
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }]
+    };
 
     if (req.method === 'GET') {
+      // Mark newly expired self-destruct posts as burned while preserving them in MongoDB.
+      await posts.updateMany(
+        { burned: { $ne: true }, expiresAt: { $ne: null, $lte: now } },
+        { $set: { burned: true, burnedAt: now } }
+      );
+
       const scope = String(req.query.scope || 'all');
       let filter: Record<string, unknown>;
 
       if (scope === 'mine') {
-        filter = { $and: [{ authorId: claims.sub }, notExpired] };
+        filter = { $and: [{ authorId: claims.sub }, visibleFilter] };
       } else if (scope === 'public') {
-        filter = { $and: [{ visibility: 'public', status: 'published' }, notExpired] };
+        filter = { $and: [{ visibility: 'public', status: 'published' }, visibleFilter] };
       } else {
         filter = {
           $and: [
@@ -53,7 +62,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
                 { visibility: 'public', status: 'published' }
               ]
             },
-            notExpired
+            visibleFilter
           ]
         };
       }
@@ -109,6 +118,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         body: visibility === 'private' ? '' : String(input.body || ''),
         encryptedPayload: visibility === 'private' ? String(input.encryptedPayload) : null,
         expiresAt,
+        burned: false,
+        burnedAt: null,
         createdAt: now,
         updatedAt: now
       };

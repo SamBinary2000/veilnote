@@ -9,7 +9,7 @@ React 18 + Vite + TypeScript + Tailwind CSS frontend (hosted on **GitHub Pages**
 - **Public / Private Post Toggle:**
   - **Private:** Encrypted client-side with `PBKDF2` + `AES-256-GCM` before leaving the browser; MongoDB stores only ciphertext.
   - **Public:** Visible to signed-in users on the **Public Feed** with `@author` attribution.
-- **Self-Destructing Posts:** Optional `10m`, `1h`, or `24h` expiry backed by a MongoDB TTL index (`expireAfterSeconds: 0`).
+- **Self-Destructing & Burner Posts (Soft-Burn):** Optional `10m`, `1h`, or `24h` expiry or manual **Burn / Hide** marks entries `burned: true` (`burnedAt`) so they remain archived in MongoDB while completely hidden from the UI.
 - **Auto-Lock Inactivity Timer:** Configurable `1m` / `5m` / `15m` / `Off` timer that wipes RAM secrets on timeout.
 - **Privacy HUD:** Live inspection of `document.cookie`, `localStorage`, `sessionStorage`, API origin, and request count.
 - **Stealth Boss-Key Mode:** Press `Esc` twice quickly to mask the screen behind a neutral HTTP reference page.

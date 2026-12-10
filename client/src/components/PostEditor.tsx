@@ -245,9 +245,10 @@ export function PostEditor({ post, isOwner, saving, onSave, onDelete }: PostEdit
                 <button
                   type="button"
                   onClick={() => onDelete(post.id)}
+                  title="Soft-burns from UI while keeping archived in MongoDB"
                   className="rounded-md border border-slate-700 px-2.5 py-1.5 text-xs text-slate-400 hover:border-rose-500/40 hover:text-rose-300"
                 >
-                  Delete
+                  Burn / Hide
                 </button>
               )}
             </>
