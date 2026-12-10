@@ -141,7 +141,7 @@ export function App() {
           setStealth((prev) => {
             const next = !prev;
             document.title = next
-              ? 'HTTP Status Codes — Reference Notes'
+              ? 'Daily Memes — Feed'
               : 'VeilNote — Incognito Blog';
             return next;
           });
@@ -329,7 +329,13 @@ export function App() {
   if (!user) {
     return (
       <>
-        <StealthOverlay visible={stealth} onResume={() => setStealth(false)} />
+        <StealthOverlay
+          visible={stealth}
+          onResume={() => {
+            setStealth(false);
+            document.title = 'VeilNote — Incognito Blog';
+          }}
+        />
         <AuthScreen
           apiBaseUrl={apiBaseUrl}
           onChangeApiBaseUrl={handleApiBaseChange}
@@ -360,7 +366,7 @@ export function App() {
         onChangeAutoLock={setAutoLockMinutes}
         onTriggerStealth={() => {
           setStealth(true);
-          document.title = 'HTTP Status Codes — Reference Notes';
+          document.title = 'Daily Memes — Feed';
         }}
         onBurnSession={() => burnSession()}
       />
