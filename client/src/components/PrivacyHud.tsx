@@ -66,11 +66,11 @@ export function PrivacyHud({
       className="border-b"
       style={{ backgroundColor: 'var(--bg-bar)', borderColor: 'var(--border-subtle)' }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
         {/* Left: Brand + User */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <div
-            className="grid h-8 w-8 place-items-center rounded-lg border font-bold text-sm"
+            className="grid h-9 w-9 place-items-center rounded-lg border font-bold text-base"
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-strong)',
@@ -79,10 +79,10 @@ export function PrivacyHud({
           >
             ◐
           </div>
-          <div className="flex items-center gap-2">
-            <span className="font-editorial text-base font-bold tracking-tight">VeilNote</span>
+          <div className="flex items-center gap-2.5">
+            <span className="font-editorial text-lg font-bold tracking-tight">VeilNote</span>
             <span
-              className="rounded-md border px-2 py-0.5 font-code text-xs font-medium"
+              className="rounded-md border px-2.5 py-0.5 font-code text-xs font-medium"
               style={{
                 backgroundColor: 'var(--bg-card)',
                 borderColor: 'var(--border-subtle)',
@@ -98,7 +98,7 @@ export function PrivacyHud({
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex items-center gap-2 rounded-lg border px-3 py-1 font-code text-xs font-medium transition"
+          className="inline-flex items-center gap-2 rounded-lg border px-3.5 py-1.5 font-code text-xs font-medium transition"
           style={
             zeroTraceOk
               ? {
@@ -123,11 +123,11 @@ export function PrivacyHud({
         </button>
 
         {/* Right: Theme + Cute Boss-Key + Burn Session */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onToggleTheme}
-            className="rounded-lg border px-2.5 py-1.5 text-xs font-medium transition"
+            className="rounded-lg border px-3 py-2 text-sm font-medium transition"
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-subtle)',
@@ -142,7 +142,7 @@ export function PrivacyHud({
           <button
             type="button"
             onClick={onTriggerStealth}
-            className="rounded-lg border px-2.5 py-1.5 text-xs font-medium transition"
+            className="rounded-lg border px-3 py-2 text-sm font-medium transition"
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-subtle)',
@@ -157,7 +157,7 @@ export function PrivacyHud({
           <button
             type="button"
             onClick={onBurnSession}
-            className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
+            className="rounded-lg border px-3.5 py-2 text-xs font-semibold transition"
             style={{
               backgroundColor: 'var(--danger-bg)',
               borderColor: 'var(--danger-border)',
