@@ -1,49 +1,59 @@
-# VeilNote — Personal & Public Incognito Blog
+![VeilNote Banner](docs/veilnote-banner.svg)
 
-React 18 + Vite + TypeScript + Tailwind CSS frontend (hosted on **GitHub Pages**) paired with Vercel Serverless Node.js APIs and **MongoDB Atlas (Free M0)**.
+# ◐ VeilNote — Personal & Public Incognito Blog
 
-## Features
+![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Vercel](https://img.shields.io/badge/API-Vercel_Serverless-000000?style=flat-square&logo=vercel)
+![MongoDB](https://img.shields.io/badge/Database-MongoDB_Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![GitHub Pages](https://img.shields.io/badge/Hosted-GitHub_Pages-181717?style=flat-square&logo=github)
 
-- **Mandatory Account Registration & Sign In:** Unique `username`, `email`, and `password` (`scrypt` salted hash + HMAC-SHA256 JWT).
-- **Strict RAM-Only Browser Session:** `0` cookies, `0` `localStorage`, and `0` `sessionStorage` writes. Closing or refreshing the tab clears the token and encryption key immediately.
-- **Public / Private Post Toggle:**
-  - **Private:** Encrypted client-side with `PBKDF2` + `AES-256-GCM` before leaving the browser; MongoDB stores only ciphertext.
-  - **Public:** Visible to signed-in users on the **Public Feed** with `@author` attribution.
-- **Self-Destructing & Burner Posts (Soft-Burn):** Optional `10m`, `1h`, or `24h` expiry or manual **Burn / Hide** marks entries `burned: true` (`burnedAt`) so they remain archived in MongoDB while completely hidden from the UI.
-- **Auto-Lock Inactivity Timer:** Configurable `1m` / `5m` / `15m` / `Off` timer that wipes RAM secrets on timeout.
-- **Privacy HUD:** Live inspection of `document.cookie`, `localStorage`, `sessionStorage`, API origin, and request count.
-- **Stealth Boss-Key Mode:** Press `Esc` twice quickly to mask the screen behind a neutral HTTP reference page.
+**Live App:** https://sambinary2000.github.io/veilnote/
+
+**VeilNote** is a privacy-first personal and public blogging web app built for incognito writing. Authentication tokens and encryption keys live **strictly in browser RAM** (`0` cookies, `0` `localStorage`, `0` `sessionStorage`), while private posts are encrypted client-side before reaching MongoDB Atlas.
 
 ---
 
-## Deployment Guide (100% Cloud — GitHub + Vercel + MongoDB Atlas)
+## Key Features
 
-### 1. Create a Free MongoDB Atlas M0 Cluster
-1. Create a free M0 cluster in [MongoDB Atlas](https://www.mongodb.com/atlas).
-2. Create a database user and allow network access (`0.0.0.0/0` for Vercel serverless functions).
-3. Copy your `MONGODB_URI` connection string.
+- **Mandatory Registration & RAM-Only Sessions:** Register with a unique `username`, `email`, and `password` (`scrypt` salted password hashes + HMAC-SHA256 JWT kept only in React memory). Refreshing or closing the tab wipes the session.
+- **Private (AES-256-GCM) vs. Public Posts:**
+  - **🔒 Private:** Title, body, and tags are encrypted in-browser using `PBKDF2` (`120,000` SHA-256 iterations) + `AES-256-GCM` before upload — MongoDB stores only ciphertext.
+  - **🌐 Public:** Published to the shared **Public Feed** with `@username` attribution.
+- **Self-Destructing & Soft-Burn Archival:** Optional `10m`, `1h`, or `24h` expiry timers (or the sidebar trash icon) hide posts from the UI while preserving them as `burned: true` in MongoDB.
+- **Unsaved RAM Scratchpad:** New entries stay strictly in browser RAM until you click **Save & Publish**.
+- **Live Privacy HUD & Auto-Lock:** Monitors `document.cookie`, `localStorage`, `sessionStorage`, and API calls in real time, and wipes RAM secrets after configurable inactivity (`1m`, `5m`, `15m`, or `Off`).
+- **Ivory & Ink Theme Toggle:** Switch cleanly between **Espresso Dark** (`🌙`) and **Ivory Light** (`☀️`) in RAM.
+- **🎭 Meme Boss-Key (`Esc × 2`):** Instantly disguises the screen as a random SFW meme viewer (`Daily Memes — Feed`).
 
-### 2. Push This Repository to GitHub
-```powershell
-git init
-git add .
-git commit -m "Initial VeilNote React + Vercel + MongoDB app"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git push -u origin main
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Browser React App<br/>GitHub Pages] -->|RAM-only JWT + AES-256-GCM| A[Vercel Serverless API<br/>/api/*]
+  A -->|scrypt Auth + Encrypted/Public Posts| M[(MongoDB Atlas M0)]
+  U -.->|Boss-Key Esc×2| B[Meme Viewer Overlay]
 ```
 
-### 3. Deploy the API to Vercel (Free Tier)
-1. Import your GitHub repository in [Vercel](https://vercel.com/new).
-2. Add these **Environment Variables** in Vercel:
-   - `MONGODB_URI` = your MongoDB Atlas connection string
-   - `MONGODB_DB` = `veilnote`
-   - `JWT_SECRET` = any random string (at least 16+ characters)
-   - `ALLOWED_ORIGIN` = `https://<your-github-username>.github.io`
-3. Deploy and copy your Vercel URL (e.g. `https://veilnote-api.vercel.app`).
+---
 
-### 4. Enable GitHub Pages
-1. In your GitHub repo, go to **Settings -> Secrets and variables -> Actions -> Variables** and add:
-   - `VITE_API_BASE_URL` = `https://<your-vercel-app>.vercel.app`
-2. Go to **Settings -> Pages**, set **Source** to **GitHub Actions**.
-3. Re-run or push to `main` to deploy your React app to `https://<your-github-username>.github.io/<your-repo>/`.
+## Project Structure & API
+
+- `client/` — React 18 + Vite + TypeScript + Tailwind CSS frontend (`npm run build`)
+- `api/` — Vercel Serverless Node.js TypeScript endpoints:
+  - `GET /api/health` — Database ping check
+  - `POST /api/auth/register` & `POST /api/auth/login` — User auth
+  - `GET /api/posts` & `POST /api/posts` — Fetch visible posts / create entry
+  - `PATCH /api/posts/[id]` & `DELETE /api/posts/[id]` — Update or soft-burn entry
+- `.github/workflows/deploy-pages.yml` — Automated GitHub Pages deployment
+
+---
+
+## Self-Hosting Setup
+
+1. **MongoDB Atlas (Free M0):** Create a cluster, add a database user, and whitelist `0.0.0.0/0` under **Network Access**.
+2. **Vercel API:** Import the repo at `vercel.com/new` and set `MONGODB_URI`, `MONGODB_DB=veilnote`, `JWT_SECRET`, and `ALLOWED_ORIGIN=https://<username>.github.io`.
+3. **GitHub Pages:** Set repository Actions variable `VITE_API_BASE_URL` to your Vercel URL and enable **Settings -> Pages -> Source: GitHub Actions**.
